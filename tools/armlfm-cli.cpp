@@ -213,7 +213,7 @@ int main(int argc, char ** argv) {
             return 0;
         }
 
-        auto sess = model.create_session(a.ctx);
+        auto sess = model.create_session(a.ctx, a.batch);
         std::vector<float> logits((size_t)cfg.n_vocab);
         Sampler sampler(a.seed);
         if (a.sp.repeat_penalty == 1.1f) {

@@ -72,7 +72,7 @@ public:
     int n_threads() const { return pool_->n_threads(); }
     int n_ctx_train() const { return cfg_.context_length; }
 
-    std::unique_ptr<Session> create_session(int max_ctx = 0) const;
+    std::unique_ptr<Session> create_session(int max_ctx = 0, int chunk = 64) const;
 
 private:
     Af3File file_;
@@ -86,7 +86,7 @@ private:
 
 class Session {
 public:
-    Session(const Model & m, int max_ctx);
+    Session(const Model & m, int max_ctx, int chunk = 64);
 
     void reset();
     int pos() const { return pos_; }

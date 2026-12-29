@@ -142,15 +142,15 @@ void Model::load(const std::string & path, int n_threads) {
                  cfg_.n_head, cfg_.context_length, kernel_backend_name(), n_threads);
 }
 
-std::unique_ptr<Session> Model::create_session(int max_ctx) const {
+std::unique_ptr<Session> Model::create_session(int max_ctx, int chunk) const {
     if (max_ctx <= 0) max_ctx = cfg_.context_length > 0 ? cfg_.context_length : 2048;
-    return std::make_unique<Session>(*this, max_ctx);
+    return std::make_unique<Session>(*this, max_ctx, chunk);
 }
 
 // ---------------------------------------------------------------------------
 // Session
 // ---------------------------------------------------------------------------
-Session::Session(const Model & m, int max_ctx) : m_(m), max_ctx_(max_ctx) {
+Session::Session(const Model & m, int max_ctx, int chunk) : m_(m), max_ctx_(max_ctx) {
     const ModelConfig & c = m_.config();
     kv_dim_ = 0;
     for (int i = 0; i < c.n_layers; i++) {
@@ -159,7 +159,7 @@ Session::Session(const Model & m, int max_ctx) : m_(m), max_ctx_(max_ctx) {
     AF3_CHECK(kv_dim_ > 0, "model has no attention layers");
     Kmax_ = std::max(c.n_embd, c.n_ff);
     n_threads_ = m_.n_threads();
-    chunk_ = 64;
+    chunk_ = std::min(64, std::max(1, chunk));
     alloc_buffers();
     reset();
 }
