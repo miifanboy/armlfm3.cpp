@@ -1,0 +1,5 @@
+build/
+*.af3
+*.gguf
+*.o
+*.tmp
