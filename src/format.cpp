@@ -27,6 +27,10 @@ void Af3File::open(const std::string & path) {
     ::close(fd);
     AF3_CHECK(p != MAP_FAILED, "af3: mmap failed");
     base_ = (const u8 *)p;
+#ifdef MADV_SEQUENTIAL
+    // weights are streamed sequentially during matvec/matmul
+    madvise(p, file_size_, MADV_SEQUENTIAL);
+#endif
 
     AF3_CHECK(file_size_ >= AF3_HEADER_BYTES, "af3: file too small");
     AF3_CHECK(memcmp(base_, "AF3MODEL", 8) == 0, "af3: bad magic (not an AF3 model)");

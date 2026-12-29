@@ -62,12 +62,18 @@ $(NATIVE_DIR)/src/%.o: src/%.cpp
 $(NATIVE_DIR)/tools/%.o: tools/%.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(NATIVE_CXXFLAGS) $(INC) -c $< -o $@
+$(NATIVE_DIR)/tests/%.o: tests/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(NATIVE_CXXFLAGS) $(INC) -c $< -o $@
 
 # aarch64 objects
 $(ARM_DIR)/src/%.o: src/%.cpp
 	@mkdir -p $(dir $@)
 	$(ARM_CXX) $(ARM_CXXFLAGS) $(INC) -c $< -o $@
 $(ARM_DIR)/tools/%.o: tools/%.cpp
+	@mkdir -p $(dir $@)
+	$(ARM_CXX) $(ARM_CXXFLAGS) $(INC) -c $< -o $@
+$(ARM_DIR)/tests/%.o: tests/%.cpp
 	@mkdir -p $(dir $@)
 	$(ARM_CXX) $(ARM_CXXFLAGS) $(INC) -c $< -o $@
 

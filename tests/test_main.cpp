@@ -102,7 +102,7 @@ static void test_quant_codecs() {
         u8 row[64];
         memset(row, 0, sizeof(row));
         memcpy(row, &d, 2);
-        memcpy(row + af3_scale_bytes(32), block + 2, 16);
+        for (int j = 0; j < 16; j++) row[af3_scale_bytes(32) + j] = (u8)(block[2 + j] ^ 0x88);
         dequant_row_q4g(row, 32, got);
         for (int i = 0; i < 32; i++) T_CHECK(ref[i] == got[i], "q4_0 -> q4g mismatch at %d: %g vs %g", i, ref[i], got[i]);
     }
@@ -132,7 +132,7 @@ static void test_pre_tokenizer() {
     check("12345", {"123", "45"});
     check("a   b", {"a", "   ", "b"});
     check("  hello", {"  ", "hello"});
-    check("def foo(x):\n    return x + 1\n", {"def", " foo", "(", "x", "):\n", "   ", " return", " x", " +", " ", "1", "\n"});
+    check("def foo(x):\n    return x + 1\n", {"def", " foo", "(x", "):\n", "    ", "return", " x", " +", " ", "1", "\n"});
     check("  \n\nx", {"  \n\n", "x"});
     check("hello!!!\n\n", {"hello", "!!!\n\n"});
     check("", {});

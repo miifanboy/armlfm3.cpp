@@ -19,8 +19,8 @@ void gemv_q_scalar(const QMat & w, const i8 * xq, const u16 * xd, u64 r0, u64 r1
                 const u8 * qb = qs + b * 16;
                 int sum = 0;
                 for (int j = 0; j < 16; j++) {
-                    sum += ((int)(qb[j] & 0x0f) - 8) * xb[j];
-                    sum += ((int)(qb[j] >> 4) - 8) * xb[j + 16];
+                    sum += (((int)(qb[j] & 0x0f) ^ 8) - 8) * xb[j];
+                    sum += (((int)(qb[j] >> 4) ^ 8) - 8) * xb[j + 16];
                 }
                 acc += d * (float)sum;
             }
@@ -58,8 +58,8 @@ void gemm_q_scalar(const QMat & w, const i8 * xq, const u16 * xd, int T, u64 r0,
                     const u8 * qb = row + sb + b * 16;
                     int8_t wv[32];
                     for (int j = 0; j < 16; j++) {
-                        wv[j] = (i8)((int)(qb[j] & 0x0f) - 8);
-                        wv[j + 16] = (i8)((int)(qb[j] >> 4) - 8);
+                        wv[j] = (i8)(((int)(qb[j] & 0x0f) ^ 8) - 8);
+                        wv[j + 16] = (i8)(((int)(qb[j] >> 4) ^ 8) - 8);
                     }
                     for (int i = 0; i < tc; i++) {
                         const i8 * xb = xq + (size_t)(t + i) * cols + b * 32;

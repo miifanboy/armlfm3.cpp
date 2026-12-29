@@ -448,7 +448,10 @@ int main(int argc, char ** argv) {
                             u16 d;
                             memcpy(&d, srow + b * 18, 2);
                             dscales[b] = d;
-                            memcpy(dquants + b * 16, srow + b * 18 + 2, 16);
+                            // Q4_0 nibbles are offset-8; Q4G stores two's complement int4 (xor 0x8 per nibble)
+                            const u8 * qs = srow + b * 18 + 2;
+                            u8 * dq = dquants + b * 16;
+                            for (int j = 0; j < 16; j++) dq[j] = (u8)(qs[j] ^ 0x88);
                         }
                     }
                 } else {

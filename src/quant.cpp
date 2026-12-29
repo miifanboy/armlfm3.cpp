@@ -129,8 +129,10 @@ void dequant_row_bf16(const void * src, u64 n, float * dst) {
 // AF3 row codecs
 // ---------------------------------------------------------------------------
 
-// Q4G: symmetric int4 in [-8, 7], nibble encoding offset-8 (identical to ggml Q4_0),
-// one fp16 scale per group of 32: value = (nibble - 8) * scale.
+// Q4G: symmetric int4 in [-8, 7] stored as two's complement nibbles (so NEON can
+// sign-extend with shift pairs), one fp16 scale per group of 32:
+//   value = sign_extend_int4(nibble) * scale
+// low nibble holds weights 0..15, high nibble holds weights 16..31 (Q4_0 order).
 void quantize_row_q4g(const float * x, u64 K, u8 * row) {
     const u64 nb = K / AF3_GROUP;
     u16 * scales = (u16 *)row;
@@ -144,10 +146,10 @@ void quantize_row_q4g(const float * x, u64 K, u8 * row) {
         scales[b] = fp32_to_fp16(d);
         u8 * q = qs + b * 16;
         for (int j = 0; j < 16; j++) {
-            int q0 = (int)lrintf(xb[j] * inv) + 8;
-            int q1 = (int)lrintf(xb[j + 16] * inv) + 8;
-            q0 = std::min(15, std::max(0, q0));
-            q1 = std::min(15, std::max(0, q1));
+            int q0 = (int)lrintf(xb[j] * inv);
+            int q1 = (int)lrintf(xb[j + 16] * inv);
+            q0 = std::min(7, std::max(-8, q0));
+            q1 = std::min(7, std::max(-8, q1));
             q[j] = (u8)((q0 & 0xf) | ((q1 & 0xf) << 4));
         }
     }
@@ -162,8 +164,8 @@ void dequant_row_q4g(const u8 * row, u64 K, float * dst) {
         const u8 * q = qs + b * 16;
         float * y = dst + b * AF3_GROUP;
         for (int j = 0; j < 16; j++) {
-            y[j]      = (float)((int)(q[j] & 0x0f) - 8) * d;
-            y[j + 16] = (float)((int)(q[j] >> 4) - 8) * d;
+            y[j]      = (float)(((int)(q[j] & 0x0f) ^ 8) - 8) * d;
+            y[j + 16] = (float)(((int)(q[j] >> 4) ^ 8) - 8) * d;
         }
     }
 }

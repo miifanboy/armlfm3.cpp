@@ -176,8 +176,14 @@ void Session::alloc_buffers() {
     for (int i = 0; i < c.n_layers; i++) {
         if (c.layer_kv_heads[(size_t)i] > 0) {
             LayerCache & lc = kv_[(size_t)i];
-            lc.cache_len = c.layer_swa[(size_t)i] ? c.sliding_window : max_ctx_;
-            if (lc.cache_len > max_ctx_) lc.cache_len = max_ctx_;
+            // SWA layers use a ring buffer large enough to hold the window plus the whole
+            // prefill chunk, so writing a chunk's K/V never overwrites keys still needed
+            // by earlier queries of the same chunk.
+            if (c.layer_swa[(size_t)i]) {
+                lc.cache_len = c.sliding_window + chunk_;
+            } else {
+                lc.cache_len = max_ctx_;
+            }
             lc.k.resize((size_t)lc.cache_len * (size_t)kv_dim_);
             lc.v.resize((size_t)lc.cache_len * (size_t)kv_dim_);
         } else {
@@ -257,7 +263,7 @@ void Session::forward(const i32 * tokens, int n, float * logits_out, bool logits
                 la = false;
             }
         }
-        forward_chunk(tokens + done, tc, (u64)pos_, lo, la);
+        forward_chunk(tokens + done, tc, (u64)(pos_ + done), lo, la);
         done += tc;
     }
     pos_ += n;

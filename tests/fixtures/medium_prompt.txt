@@ -1,0 +1,4 @@
+Summarize the following notes in one short sentence.
+
+The history of computing hardware spans several centuries, from mechanical calculators and punched-card machines to modern microprocessors with billions of transistors. The history of computing hardware spans several centuries, from mechanical calculators and punched-card machines to modern microprocessors with billions of transistors. The history of computing hardware spans several centuries, from mechanical calculators and punched-card machines to modern microprocessors with billions of transistors. 
+Question: What is mentioned first?

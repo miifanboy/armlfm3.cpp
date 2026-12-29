@@ -16,6 +16,7 @@ struct SamplerParams {
     int repeat_last_n = 64;
     float frequency_penalty = 0.0f;
     float presence_penalty = 0.0f;
+    u64 seed = 0;  // 0 = use sampler default
 };
 
 class Sampler {

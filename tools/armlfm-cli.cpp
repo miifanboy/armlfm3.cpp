@@ -291,7 +291,7 @@ int main(int argc, char ** argv) {
                 ids = tok.tokenize(text, false, true);
             } else {
                 // continue conversation using the existing KV cache
-                std::string piece = pending_input + "<|im_end|>\n<|im_start|>assistant\n" +
+                std::string piece = "<|im_start|>user\n" + pending_input + "<|im_end|>\n<|im_start|>assistant\n" +
                                     (a.enable_thinking ? "<think>" : "<think></think>");
                 ids = tok.tokenize(piece, false, true);
             }
@@ -336,6 +336,17 @@ int main(int argc, char ** argv) {
                 if (g_stop) break;
                 if (sess->pos() + 1 > a.ctx) break;
                 i32 next = sampler.sample(logits.data(), cfg.n_vocab, history, a.sp);
+                if (g_log_level >= 2) {
+                    // report top-2 margin to debug greedy tie sensitivity
+                    i32 first = 0, second = 1;
+                    if (logits[1] > logits[0]) { first = 1; second = 0; }
+                    for (i32 v = 2; v < cfg.n_vocab; v++) {
+                        if (logits[v] > logits[first]) { second = first; first = v; }
+                        else if (logits[v] > logits[second]) second = v;
+                    }
+                    fprintf(stderr, "[tok %d: id=%d len=%zu margin=%.4f]\n", i, next,
+                            tok.token_bytes(next).size(), logits[first] - logits[second]);
+                }
                 if (next == cfg.eos && !a.ignore_eos) break;
                 history.push_back(next);
                 const std::string & bytes = tok.token_bytes(next);
